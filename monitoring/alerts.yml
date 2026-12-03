@@ -1,0 +1,25 @@
+groups:
+  - name: warehouse
+    rules:
+      - alert: ConsumerDown
+        expr: up{job="warehouse-consumer"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "Warehouse consumer недоступен"
+      - alert: HighDLQRate
+        expr: sum(increase(warehouse_dlq_total[5m])) > 5
+        labels: {severity: warning}
+        annotations:
+          summary: "Много событий уходит в DLQ (>5 за 5 минут)"
+      - alert: ConsumerLagHigh
+        expr: warehouse_consumer_lag > 1000
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Consumer lag > 1000 более 2 минут"
+      - alert: ProcessingErrorsHigh
+        expr: increase(warehouse_processing_errors_total[5m]) > 10
+        labels: {severity: warning}
+        annotations:
+          summary: "Много транзиентных ошибок обработки"
